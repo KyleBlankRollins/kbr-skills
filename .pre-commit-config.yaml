@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: skill-validator
+        name: Validate Agent Skills
+        entry: tools/validate-skills
+        language: system
+        files: '(^|/)SKILL\.md$'
+        pass_filenames: false

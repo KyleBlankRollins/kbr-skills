@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+
+set -u
+
+if ! command -v skill-validator >/dev/null 2>&1; then
+  printf '%s\n' 'skill-validator is required; install it with: brew install agent-ecosystem/tap/skill-validator' >&2
+  exit 1
+fi
+
+root_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+exit_code=0
+found=0
+
+while IFS= read -r -d '' skill_file; do
+  found=1
+  skill_dir=${skill_file%/SKILL.md}
+  printf '\n== %s ==\n' "${skill_dir#"$root_dir"/}"
+
+  if ! skill-validator validate structure --strict "$skill_dir"; then
+    exit_code=1
+  fi
+  if ! skill-validator validate links "$skill_dir"; then
+    exit_code=1
+  fi
+
+  printf '%s\n' 'Content-quality metrics (warnings only):'
+  skill-validator analyze content "$skill_dir" || true
+done < <(find "$root_dir" -type f -name SKILL.md -print0)
+
+if [[ "$found" -eq 0 ]]; then
+  printf '%s\n' 'No SKILL.md files found.' >&2
+  exit 1
+fi
+
+exit "$exit_code"

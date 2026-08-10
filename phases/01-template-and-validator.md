@@ -1,6 +1,6 @@
 # Phase 01 — `_template/` skeleton + `skill-validator` wiring
 
-**Status:** not started
+**Status:** approved
 **Source:** repo plan [Repository layout](../IMPLEMENTATION-PLAN.md),
 [Validation and conformance](../IMPLEMENTATION-PLAN.md), and build-order step 2.
 
@@ -20,7 +20,7 @@ proceed only if both true. If `CONVENTIONS.md` is missing, stop and return to ph
 ## Required context
 
 - `CONVENTIONS.md` (from phase 00) — the template must embody it.
-- Repo plan's *Repository layout* block for the required grouping spine.
+- Repo plan's _Repository layout_ block for the required grouping spine.
 - `skill-validator` docs (https://github.com/agent-ecosystem/skill-validator), including
   its pre-commit hooks.
 
@@ -36,7 +36,7 @@ proceed only if both true. If `CONVENTIONS.md` is missing, stop and return to ph
        SKILL.md               # a minimal spec-conforming skill embodying the concern checklist
    ```
    `example-skill/SKILL.md` must have `name: example-skill` (equal to its directory) and a
-   well-formed description, and must *address* the six concerns without padding into six
+   well-formed description, and must _address_ the six concerns without padding into six
    empty headings.
 2. Install `skill-validator` as a dev-time dependency and add its pre-commit hook(s) so a
    commit touching any `SKILL.md` runs the validator on the source tree.
@@ -74,7 +74,20 @@ warning-level → proceed only when the split matches the repo plan.
 **Gate 01.5 — human approval recorded.**
 Trigger: gates 01.1–01.4 clear → action: set status `ready for review`, request review →
 verification: phase-index row for phase 01 reads `approved`/`complete` → proceed to phase 02
-only after approval.
+only after approval. **Result:** approved by human review on 2026-08-09.
+
+## Validation evidence
+
+- Gate 01.1: `skill-validator check _template` exited `0`; one skill validated with no
+  errors or warnings.
+- Gate 01.2: the validator reported `name: "example-skill" (valid)` for
+  `_template/example-skill`.
+- Gate 01.3: `pre-commit run skill-validator --files _template/example-skill/SKILL.md`
+  exited `1` after `description` was blanked and reported `description is required`; the
+  restored skill passed the same hook.
+- Gate 01.4: `tools/validate-skills` runs `validate structure --strict` and
+  `validate links` as blocking checks, then runs `analyze content` under an explicit
+  warnings-only policy.
 
 ## Definition of done / handoff
 

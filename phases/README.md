@@ -16,15 +16,15 @@ to learn which phase is next and what has been reviewed.
 Update the row for a phase when you finish it. `Gate result` is `pass` only when every
 gate in that phase file has cleared with the concrete evidence the gate names.
 
-| Phase                                                        | Status      | Review link | Gate result |
-| ----------------------------------------------------------- | ----------- | ----------- | ----------- |
-| [00 — conventions](00-conventions.md)                       | not started | —           | —           |
-| [01 — template & validator](01-template-and-validator.md)   | not started | —           | —           |
-| [02 — README & license](02-readme-and-license.md)           | not started | —           | —           |
+| Phase                                                                       | Status      | Review link | Gate result |
+| --------------------------------------------------------------------------- | ----------- | ----------- | ----------- |
+| [00 — conventions](00-conventions.md)                                       | complete    | —           | —           |
+| [01 — template & validator](01-template-and-validator.md)                   | approved    | —           | pass        |
+| [02 — README & license](02-readme-and-license.md)                           | not started | —           | —           |
 | [03 — reconcile semiotic-engineering](03-reconcile-semiotic-engineering.md) | not started | —           | —           |
 | [04 — reconcile agent-workflow](04-reconcile-agent-workflow.md)             | not started | —           | —           |
-| [05 — build grouping skills](05-build-grouping-skills.md)   | not started | —           | —           |
-| [06 — packaging build step](06-packaging-build-step.md)     | not started | —           | —           |
+| [05 — build grouping skills](05-build-grouping-skills.md)                   | not started | —           | —           |
+| [06 — packaging build step](06-packaging-build-step.md)                     | not started | —           | —           |
 
 Status values: `not started` → `in progress` → `ready for review` → `changes requested`
 / `approved` → `complete`. Status is advanced by the human, not the builder agent (see
@@ -46,7 +46,7 @@ Every phase file has the same shape:
 ## Gates, not rules
 
 These phases use **gates** rather than rules, following
-[*Rules and Gates*](https://blog.fsck.com/2026/04/07/rules-and-gates/). A rule is an
+[_Rules and Gates_](https://blog.fsck.com/2026/04/07/rules-and-gates/). A rule is an
 instruction an agent can rationalize around ("I'll verify it later"); a gate is a
 blocking condition — the next action is impossible until the gate's condition is
 satisfied and its evidence is in hand.
@@ -57,8 +57,8 @@ Every gate in these files is written in one form:
 
 The verification step always names a concrete, unanswerable check — a command whose exit
 code you can read, a file that either exists or does not, a link that resolves or does
-not — never a soft self-assessment. The test for a well-formed gate is that it asks *"Do
-I have the artifact?"* (unanswerable by rationalization), not *"Did I do a good job?"*
+not — never a soft self-assessment. The test for a well-formed gate is that it asks _"Do
+I have the artifact?"_ (unanswerable by rationalization), not _"Did I do a good job?"_
 (easily rationalized). If you cannot produce the named evidence, the gate has **not**
 cleared, regardless of how confident the work feels.
 
