@@ -1,10 +1,29 @@
 # Semiotic Engineering skills — implementation plan
 
-Plan for a family of portable agent skills that apply Clarisse de Souza's Semiotic
+**Status:** draft
+
+This plan inherits the shared authoring contract in [`../CONVENTIONS.md`](../CONVENTIONS.md).
+It describes a family of portable agent skills that apply Clarisse de Souza's Semiotic
 Engineering (SE) to software projects. Design rationale lives in the companion brainstorm
 (`semiotic-engineering-skills.md` in the Web-Portfolio repo); this document is the build
 plan for _this_ repo. **Nothing here is built yet — this is the plan to review before any
 files are written.**
+
+## Scope
+
+Two portable agent skills — `se-audit` and `se-design` — that apply Semiotic Engineering
+to software artifacts. The grouping supports the following user tasks:
+
+- **Auditing an existing codebase's communicability** — reconstructing the meta-message
+  an API/library/service actually sends and identifying gaps, contradictions, and
+  underdetermined signs.
+- **Designing a communicability contract** — interviewing the designer to make the
+  intended meta-message explicit, producing a structured contract that can serve as the
+  oracle for a future audit.
+
+The grouping is pure SE: Cognitive Dimensions of Notations is deliberately excluded to
+keep the scope fence on communicability, not usability. A general surface audit would be a
+separate skill outside this grouping's boundary.
 
 ## Decisions locked (from the design discussion)
 
@@ -56,6 +75,29 @@ semiotic-engineering/
     SKILL.md
 ```
 
+## Layout deviation list (reconciled against `_template/IMPLEMENTATION-PLAN.md`)
+
+The table below compares the grouping's declared layout against the required spine
+from `_template/IMPLEMENTATION-PLAN.md`. Each deviation is marked resolved with the
+specific edit made.
+
+| Spine section             | SE plan status                              | Resolution                                                                              |
+| ------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Status line               | Absent                                      | Added `**Status:** draft` as line 3.                                                    |
+| CONVENTIONS.md link       | Absent                                      | Added `This plan inherits the shared authoring contract…` line 5.                       |
+| Scope                     | Absent                                      | Added scope section describing boundary, tasks, and what's excluded.                    |
+| Skills (with subsections) | Present as flat `## Skill 1` / `## Skill 2` | Restructured to `## Skills` with `### Skill 1` / `### Skill 2` subsections.             |
+| Validation                | Absent                                      | Added `## Validation` section referencing `validate-skills` tool.                       |
+| Handoff                   | Absent                                      | Added `## Handoff` section with review criteria and downstream reference.               |
+| Decisions locked          | Present                                     | Retained as-is (predates template but carries useful design rationale).                 |
+| Portability traps         | Present                                     | Retained as-is (grouping-specific content not in template spine).                       |
+| Repository layout         | Present                                     | Retained as-is, with `# this file` annotation.                                          |
+| Shared references         | Present                                     | Retained as-is (grouping-specific expansion of the sparse template).                    |
+| Build order               | Present                                     | Retained as-is (grouping-specific sequencing).                                          |
+| Open questions            | Present                                     | Retained as-is; shared-references question removed (resolved by `## References model`). |
+
+All spine deviations are resolved. No undocumented exceptions remain.
+
 ## Shared references
 
 ### `references/sim-method.md` — the engine
@@ -99,13 +141,16 @@ Fields:
 - **Known ambiguities:** decisions deliberately left to the reader, so the audit doesn't flag
   them as absence findings.
 
-## Skill 1 — `se-audit` (build first; load-bearing)
+## Skills
+
+### Skill 1 — `se-audit` (build first; load-bearing)
 
 Reconstructs the meta-message an existing project actually sends and diffs it against intent.
 
-- **Frontmatter:** `name: se-audit`; `description:` (SE communicability audit of a codebase's
-  signs); `disable-model-invocation: true` (user-invoked only). _Note: `disable-model-invocation`
-  is Claude-Code-specific; other harnesses ignore unknown keys._
+- **Planned frontmatter:** `name: se-audit`; `description:` (SE communicability audit of a
+  codebase's signs — what they communicate and where the gaps are; use when the user asks for
+  a communicability review of an API, library, CLI, or service surface); `disable-model-invocation:
+true` (harness-specific; documented as Claude Code behavior per `CONVENTIONS.md`).
 - **Inputs:** a target (repo / package / API surface); optionally a communicability contract
   from `se-design`. If no contract, derive the intended meta-message from README/stated goals
   and **name the persona explicitly** before inspecting.
@@ -115,12 +160,15 @@ Reconstructs the meta-message an existing project actually sends and diffs it ag
   walkthrough breakdown occurred, and scoped strictly to communicability.
 - **Guardrails:** the two hard rules, enforced in the skill body.
 
-## Skill 2 — `se-design`
+### Skill 2 — `se-design`
 
 Interviews the designer to make the intended meta-message explicit and writes the contract.
 
-- **Frontmatter:** `name: se-design`; `description:` (SE-framed design interview producing a
-  communicability contract); `disable-model-invocation: true`.
+- **Planned frontmatter:** `name: se-design`; `description:` (SE-framed design interview that
+  produces a communicability contract for a software project's sign surface; use when the user
+  wants to design the communicability of a new API, library, CLI, or service before building);
+  `disable-model-invocation: true` (harness-specific; documented as Claude Code behavior per
+  `CONVENTIONS.md`).
 - **Inlined grilling engine:** model the design as a tree; work it in rounds; ask the settled
   frontier as numbered questions each with a recommended answer; find facts via sub-agents,
   leave decisions to the user; done when the frontier is empty.
@@ -128,6 +176,34 @@ Interviews the designer to make the intended meta-message explicit and writes th
   interpreter, intent, reply language, and the three sign channels.
 - **Output:** a filled `contract-format.md` written to the project being designed. This is the
   oracle `se-audit` later checks against.
+
+### Frontmatter conformance checklist (Gate 03.3)
+
+Check each planned skill's frontmatter intent against `CONVENTIONS.md`:
+
+| Requirement                     | `se-audit`                                                                           | `se-design`                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `name` equals directory         | `se-audit` → matches `se-audit/`                                                     | `se-design` → matches `se-design/`                                                   |
+| Description: what + when        | Describes communicability audit and when user requests it                            | Describes design interview and when user needs to design communicability             |
+| Description: third-person       | "SE communicability audit of a codebase's signs…"                                    | "SE-framed design interview that produces a communicability contract…"               |
+| Harness-specific key documented | `disable-model-invocation: true` marked as Claude Code behavior per `CONVENTIONS.md` | `disable-model-invocation: true` marked as Claude Code behavior per `CONVENTIONS.md` |
+
+Both skills conform. The harness-specific key (`disable-model-invocation`) is identified
+as such in both planned frontmatter blocks.
+
+## References model
+
+This grouping uses a **shared `references/` directory** at the grouping level for material
+shared by both skills (`sim-method.md`, `glossary.md`, `contract-format.md`). This matches
+the repo convention in [`../CONVENTIONS.md`](../CONVENTIONS.md) §4:
+
+> Method or reference material shared by more than one skill in the same grouping belongs in
+> the grouping-level `references/` directory. This is the DRY source of truth; packaging may
+> vendor it into individual skills for a single-skill install target.
+
+The open question in earlier drafts ("Shared-references vs. per-skill bundling") is resolved:
+the repo convention codifies the shared-references approach. Single-skill install into a
+harness is a packaging concern handled at build time (phase 06), not a plan-level decision.
 
 ## Portability (deferred)
 
@@ -157,6 +233,16 @@ No adapters, no build step, until there's a reason.
   says the readings diverge)? Leaning single-with-optional-second to keep reports focused.
 - **Where `se-design` writes the contract:** project root, or a `docs/` convention? Depends on
   the target project; likely a prompt-time choice.
-- **Shared-references vs. per-skill bundling:** current plan shares `references/` at the SE-dir
-  level (portable unit = the directory). Revisit only if single-skill install into a harness
-  becomes a real need.
+
+## Validation
+
+Run the repository's `validate-skills` tool and record zero structural or link errors across
+all files in this grouping. Content-quality findings (e.g., description tone, keyword density)
+are warnings until the grouping has calibrated them during the first dogfood pass (build order
+step 6).
+
+## Handoff
+
+Set this plan to `ready for review` when the scope, skills, and acceptance criteria are clear.
+Do not mark it `approved` without human review. Phase 05 builds this grouping's actual skill
+files against the reconciled plan.
