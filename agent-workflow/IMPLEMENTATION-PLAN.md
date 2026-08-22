@@ -9,8 +9,20 @@ research → plan → review → build loop. It describes the source workflow fi
 skills that generalize it. The grouping inherits the repo-wide skill-authoring contract
 (`../CONVENTIONS.md`); only conventions specific to this workflow are restated here.
 
-> The `agent-workflow` directory name is still the working name pending the repo plan's
-> open question (alternatives: `dev-workflow`, `build-loop`).
+> The grouping name was settled as `agent-workflow` per the phase-04 reconciliation
+> (2026-08-22). The alternatives `dev-workflow` and `build-loop` were considered and
+> set aside; the original name is kept.
+
+> **Differentiation from [`obra/superpowers`](https://github.com/obra/superpowers).** This
+> grouping shares a lineage with Jesse Vincent's rules-and-gates-post-inspired skills and
+> encodes a similar research → plan → review → build loop. It differs in two ways that
+> are embedded in the design below: (1) a **multi-model role split** where Opus-class
+> agents handle planning and review while a cheaper model handles bounded implementation
+> (see [Participants](#participants)); and (2) an **artifact-status handoff contract**
+> where each artifact carries an explicit status ladder (`draft` → `ready for review` →
+> `changes requested`/`approved` → `complete`) and the consuming skill gates on that
+> status (see [Shared Artifact Contract](#shared-artifact-contract)). Superpowers encodes
+> a single-agent workflow; this grouping is built for a multi-agent, multi-model pipeline.
 
 ## Participants
 
@@ -110,19 +122,24 @@ finding was handled without reading the original review conversation.
 in the phase directory with one row per phase (phase, status, review link, gate
 result). This lets a fresh agent orient to which phase is next and what has been
 reviewed without any conversation history. It is a convention, not an orchestrator:
-`phase-design` creates it, and `phase-implementation` and `implementation-review`
-update their own row.
+`phase-design` creates the index, and `phase-implementation` and `implementation-review`
+may record their validation evidence or gate result in their row. However, **status is
+owned by the human** per `CONVENTIONS.md` §5: the producing skill may set an artifact to
+`draft` or `ready for review`, but only the human advances a row from `ready for review`
+to `approved` or `changes requested`. The skills' "update their own row" is limited to
+recording the gate result and validation link — the status column remains the human's
+domain.
 
 ### Recommended Skills
 
-| Skill                     | Input                                                                                   | Output                                    | Owns                                                                                                                                          |
-| ------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `research-synthesis`      | Raw notes, links, code observations, and a goal                                         | Findings document or specification        | Reconciling evidence, recording constraints, identifying unknowns, and separating facts from recommendations                                 |
-| `implementation-planning` | Findings document or specification (create); or an existing plan plus its plan reviews (revise) | Implementation plan                       | Translating outcomes into ordered changes, affected areas, risks, acceptance criteria, and validation; when revising, resolving each finding with a keyed disposition while preserving approved scope |
-| `plan-review`             | Implementation plan plus its source artifact                                            | Plan review with stable finding IDs       | Finding missing requirements, unsupported assumptions, dependency errors, architectural risks, and unclear validation                        |
-| `phase-design`            | Approved implementation plan                                                            | Numbered phase files and a phase index    | Creating independently executable increments with prerequisites, file-level work, gates, rollback considerations, and handoff notes; seeding the phase index |
-| `phase-implementation`    | A work order (a phase file, or a set of accepted review findings) and the repository    | Implemented change plus validation record | Executing one bounded work order, keeping scope controlled, running the relevant gates, recording deviations and finding dispositions, and updating its phase-index row |
-| `implementation-review`   | A phase or completed project (`scope: phase \| project`), its requirements, and validation evidence | Implementation review with stable finding IDs | Evaluating correctness, regressions, security, maintainability, requirement coverage, and missing tests; never silently fixing work; updating its phase-index row |
+| Skill                     | Input                                                                                               | Output                                        | Owns                                                                                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `research-synthesis`      | Raw notes, links, code observations, and a goal                                                     | Findings document or specification            | Reconciling evidence, recording constraints, identifying unknowns, and separating facts from recommendations                                                                                          |
+| `implementation-planning` | Findings document or specification (create); or an existing plan plus its plan reviews (revise)     | Implementation plan                           | Translating outcomes into ordered changes, affected areas, risks, acceptance criteria, and validation; when revising, resolving each finding with a keyed disposition while preserving approved scope |
+| `plan-review`             | Implementation plan plus its source artifact                                                        | Plan review with stable finding IDs           | Finding missing requirements, unsupported assumptions, dependency errors, architectural risks, and unclear validation                                                                                 |
+| `phase-design`            | Approved implementation plan                                                                        | Numbered phase files and a phase index        | Creating independently executable increments with prerequisites, file-level work, gates, rollback considerations, and handoff notes; seeding the phase index                                          |
+| `phase-implementation`    | A work order (a phase file, or a set of accepted review findings) and the repository                | Implemented change plus validation record     | Executing one bounded work order, keeping scope controlled, running the relevant gates, recording deviations and finding dispositions, and updating its phase-index row                               |
+| `implementation-review`   | A phase or completed project (`scope: phase \| project`), its requirements, and validation evidence | Implementation review with stable finding IDs | Evaluating correctness, regressions, security, maintainability, requirement coverage, and missing tests; never silently fixing work; updating its phase-index row                                     |
 
 This is six skills. It collapses three near-duplicate skills from an earlier draft:
 plan revision folds into `implementation-planning` (same output contract, template,
@@ -196,6 +213,22 @@ themselves:
 
 This grouping directory is the portable unit; skills are its direct children.
 
+#### Layout deviation list (vs. required spine)
+
+| #   | Required spine (`CONVENTIONS.md`/`_template`)                        | Declared layout                                                                                                             | Status                   | Resolution                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `IMPLEMENTATION-PLAN.md` at grouping root                            | Present                                                                                                                     | ✅ Matches               | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 2   | `README.md` at grouping root                                         | Present                                                                                                                     | ✅ Matches               | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 3   | Grouping-level `references/` directory (optional)                    | Not declared; skills carry their own `references/` under `phase-design` and `phase-implementation`                          | ✅ Resolved              | `CONVENTIONS.md` §4 permits grouping-level `references/` but does not require it. Skill-owned `references/` are within spec — the rule is that shared material uses grouping-level `references/`, and skill-owned material stays with the skill. The two skills with `references/` (`phase-design/references/gates.md`, `phase-implementation/references/validation-evidence.md`) carry material specific to that skill, not shared across the grouping, so skill-owned placement is correct. |
+| 4   | One subdirectory per skill, each with `SKILL.md`                     | Six skill directories, each with `SKILL.md`                                                                                 | ✅ Matches               | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 5   | `name` in frontmatter equals directory name                          | Not yet authored (skills are not built)                                                                                     | ⏳ Defers to build phase | Enforced by Gate 05.x and `skill-validator` pre-commit hook                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 6   | Skill-owned assets in skill's `assets/`                              | Each skill directory declares an `assets/` with its output templates                                                        | ✅ Matches               | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 7   | Skill-owned references in skill's own directory (not grouping-level) | `phase-design/references/gates.md` and `phase-implementation/references/validation-evidence.md` are skill-owned, not shared | ✅ Matches               | See item 3 above                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
+**Result: zero unresolved deviations.** The declared layout conforms to the required spine. Items 3 and 5 have recorded rationales for the reviewer to verify.
+
+#### Declared layout
+
 ```text
 agent-workflow/
 	IMPLEMENTATION-PLAN.md          # this file
@@ -235,19 +268,19 @@ accept/decline decision and rationale keyed to those IDs.
 
 ### Workflow Traceability
 
-| Current workflow step             | Portable skill                                                             |
-| --------------------------------- | -------------------------------------------------------------------------- |
-| 1. Research and consolidate notes | `research-synthesis`                                                       |
-| 2. Create an implementation plan  | `implementation-planning` (create)                                         |
-| 3. Review the plan                | `plan-review`                                                              |
-| 4. Apply plan feedback            | `implementation-planning` (revise)                                         |
-| 5. Break the plan into phases     | `phase-design`                                                             |
-| 6. Implement a phase              | `phase-implementation` (phase work order)                                  |
-| 7. Review phase work              | `implementation-review` with `scope: phase`                               |
-| 8. Apply phase-review feedback    | `phase-implementation` (remediation work order)                           |
+| Current workflow step             | Portable skill                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| 1. Research and consolidate notes | `research-synthesis`                                                         |
+| 2. Create an implementation plan  | `implementation-planning` (create)                                           |
+| 3. Review the plan                | `plan-review`                                                                |
+| 4. Apply plan feedback            | `implementation-planning` (revise)                                           |
+| 5. Break the plan into phases     | `phase-design`                                                               |
+| 6. Implement a phase              | `phase-implementation` (phase work order)                                    |
+| 7. Review phase work              | `implementation-review` with `scope: phase`                                  |
+| 8. Apply phase-review feedback    | `phase-implementation` (remediation work order)                              |
 | 9. Repeat each phase              | `phase-implementation`, `implementation-review`, then `phase-implementation` |
-| 10. Review completed project work | `implementation-review` with `scope: project`                             |
-| 11. Apply project-review feedback | `phase-implementation` (remediation work order)                           |
+| 10. Review completed project work | `implementation-review` with `scope: project`                                |
+| 11. Apply project-review feedback | `phase-implementation` (remediation work order)                              |
 
 ### First Version Scope
 

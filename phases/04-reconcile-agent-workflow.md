@@ -1,7 +1,7 @@
 # Phase 04 — reconcile `agent-workflow/` plan + resolve its name
 
-**Status:** not started
-**Source:** repo plan build-order step 5, the *Known groupings* note, and the
+**Status:** ready for review
+**Source:** repo plan build-order step 5, the _Known groupings_ note, and the
 [Open questions](../IMPLEMENTATION-PLAN.md) grouping-name item.
 
 ## Objective
@@ -59,7 +59,7 @@ only when empty of open items.
 
 **Gate 04.3 — workflow-specific contract points don't redefine the shared contract.**
 Trigger: contract points reviewed → action: diff the input-status and finding-ID rules in
-the grouping plan against `CONVENTIONS.md` → verification: they *extend* the shared contract
+the grouping plan against `CONVENTIONS.md` → verification: they _extend_ the shared contract
 (add specifics) rather than contradict it; any conflict is raised as a repo-level question →
 proceed only when there is no contradiction.
 

@@ -110,7 +110,7 @@ kbr-skills/
     references/
     se-design/SKILL.md
     se-audit/SKILL.md
-  agent-workflow/               # grouping 2 (proposed name; see open questions)
+  agent-workflow/               # grouping 2 (name settled per phase-04 reconciliation)
     IMPLEMENTATION-PLAN.md
     README.md
     research-synthesis/SKILL.md
@@ -144,7 +144,7 @@ Hoisted from the workflow doc so it is written once and inherited by all groupin
   skill does and when to use it, and well-differentiated from sibling skills, since
   harnesses select skills by matching descriptions and near-synonyms misfire.
 - **A concern checklist, not mandatory headings.** Every `SKILL.md` must have
-  *addressed* these concerns, in whatever structure keeps the skill concise: _when to
+  _addressed_ these concerns, in whatever structure keeps the skill concise: _when to
   use_ (largely the description's job; expanded in the body only if the frontmatter
   can't carry it) · _required context_ (minimum artifacts and access to begin, including
   any input-status precondition and the response when unmet) · _method_ (the short
@@ -175,7 +175,7 @@ Hoisted from the workflow doc so it is written once and inherited by all groupin
 
 Deciding this once, at the repo, is a primary reason the repo exists — otherwise every
 grouping re-litigates it. The Agent Skills open standard has done most of the work: the
-spec defines what lives *inside* a skill directory, and compliant harnesses discover
+spec defines what lives _inside_ a skill directory, and compliant harnesses discover
 skills by scanning known locations for directories containing a `SKILL.md`.
 
 - **Primary install path: copy the grouping directory into `.agents/skills/`.** The
@@ -346,12 +346,12 @@ reviewer, cheaper builder) and the artifact-status handoff contract.
   contract (concern checklist, handoff format).
 - **Frontmatter portability.** Resolved by conforming to the Agent Skills spec; a
   frontmatter-differences reference is no longer needed.
+- **Second grouping's name.** Resolved: `agent-workflow` is the settled name
+  (phase-04 reconciliation, 2026-08-22). Alternatives `dev-workflow` and `build-loop`
+  were considered and set aside. The directory on disk already uses this name.
 
 ## Open questions
 
-- **Second grouping's name.** `agent-workflow` is a placeholder for the
-  `ai-workflow-encoding.md` skill set; alternatives: `dev-workflow`, `build-loop`.
-  Decide before creating the directory.
 - **License.** What terms for publicly shared skills? Data points: `anthropics/skills`
   uses Apache-2.0 for its open skills, and the spec provides a per-skill `license`
   frontmatter field. MIT and Apache-2.0 are both defensible; Apache-2.0 matches the
