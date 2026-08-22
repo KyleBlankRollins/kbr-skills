@@ -1,6 +1,6 @@
 # Phase 02 — repo `README.md` + `LICENSE`
 
-**Status:** not started
+**Status:** ready for review
 **Source:** repo plan [Repo-root artifacts to create](../IMPLEMENTATION-PLAN.md) items 2–3,
 build-order step 3, and the [Open questions](../IMPLEMENTATION-PLAN.md) license item.
 
@@ -19,7 +19,7 @@ only if all true.
 ## Required context
 
 - `CONVENTIONS.md` and `_template/` (so the README's install instructions match reality).
-- Repo plan's *Portability model* and *Packaging build step* (for the install paths).
+- Repo plan's _Portability model_ and _Packaging build step_ (for the install paths).
 - The license data points in the repo plan: `anthropics/skills` uses Apache-2.0; the spec
   offers a per-skill `license` frontmatter field.
 

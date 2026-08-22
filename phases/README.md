@@ -20,7 +20,7 @@ gate in that phase file has cleared with the concrete evidence the gate names.
 | --------------------------------------------------------------------------- | ----------- | ----------- | ----------- |
 | [00 — conventions](00-conventions.md)                                       | complete    | —           | —           |
 | [01 — template & validator](01-template-and-validator.md)                   | approved    | —           | pass        |
-| [02 — README & license](02-readme-and-license.md)                           | not started | —           | —           |
+| [02 — README & license](02-readme-and-license.md)                           | approved    | —           | —           |
 | [03 — reconcile semiotic-engineering](03-reconcile-semiotic-engineering.md) | not started | —           | —           |
 | [04 — reconcile agent-workflow](04-reconcile-agent-workflow.md)             | not started | —           | —           |
 | [05 — build grouping skills](05-build-grouping-skills.md)                   | not started | —           | —           |
