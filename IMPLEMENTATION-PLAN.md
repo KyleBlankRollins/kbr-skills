@@ -1,14 +1,19 @@
 # kbr-skills — repository implementation plan
 
-**Status:** draft (revised after review, 2026-08-09)
+**Status:** complete (initial build delivered)
+**Last updated:** 2026-08-22
+
+This plan defined the repository's conventions, portability model, and build order
+for the initial two groupings. The plan is now **superseded by the phase index**
+([`phases/README.md`](phases/README.md)) for current state; this file is retained as
+a historical record of the design decisions that shaped the repo.
 
 Plan for `kbr-skills`, a repository that houses many independent **groupings** of
 portable agent skills. This is the _repo-level_ plan: it defines the container, the
 conventions every grouping inherits, and the portability model — not the internals of
 any single grouping. Each grouping keeps its own build plan (see
 [`semiotic-engineering/IMPLEMENTATION-PLAN.md`](semiotic-engineering/IMPLEMENTATION-PLAN.md)
-for the first worked example). **Nothing at the repo root is built yet — this is the
-plan to review before any scaffolding is written.**
+for the first worked example).
 
 ## Sources
 
@@ -96,8 +101,11 @@ kbr-skills/
     marketplace.json            # Claude Code marketplace: one plugin per grouping (build-synced)
   tools/
     build                       # packaging script: build [copilot|claude-code|all]
+    validate-skills             # skill-validator wrapper with allowlist support
   dist/                         # derived artifacts only — never hand-edited
     copilot/                    # flattened, self-contained skill dirs per grouping
+  .github/workflows/
+    ci.yml                      # CI: validate, build, drift check
   _template/                    # copy-to-start skeleton for a new grouping
     IMPLEMENTATION-PLAN.md
     README.md
@@ -196,7 +204,7 @@ skills by scanning known locations for directories containing a `SKILL.md`.
 
 ## Packaging build step
 
-A single small script, `tools/build` (plain shell/node/python — no framework), invoked
+A single small script, `tools/build` (plain shell — no framework), invoked
 as `build [copilot|claude-code|all]`. It performs one flattening transform plus
 per-target packaging, and validates everything it emits.
 
@@ -208,6 +216,9 @@ per-target packaging, and validates everything it emits.
   own `references/` (vendoring everything is simpler than tracing links, and unused
   files cost nothing until read), and `../references/...` links are rewritten to
   `references/...`. Install is `cp -r dist/copilot/<grouping>/* .github/skills/`.
+  The vendored output is validated with `--strict` mode, which fails on any
+  structural error or warning (see [Validation and conformance](#validation-and-conformance)
+  for the allowlist policy).
 - **Claude Code target → committed manifests, no `dist/` output.** A plugin install
   copies the whole plugin directory, so a grouping travels intact — grouping-level
   `references/` included, no vendoring needed. The build generates and keeps in sync a
@@ -218,9 +229,11 @@ per-target packaging, and validates everything it emits.
 - **`dist/copilot/` is committed, with a CI drift check** (regenerate and diff on PR),
   so consumers can install from the repo without running anything. Derived artifacts
   are never hand-edited.
-- **Validation is part of the build:** every emitted skill (and the source tree) is
-  checked with `skill-validator` (below); the build fails on validator errors and
-  surfaces warnings without failing.
+- **Validation is part of the build:** the source tree is validated first, then every
+  emitted skill is checked with `skill-validator` (below); the build fails on validator
+  errors and surfaces warnings without failing (except for the Copilot vendored output,
+  which uses `--strict` mode to guarantee self-contained artifacts — see the
+  `tools/validate-skills` allowlist for the documented exception).
 
 ## Validation and conformance
 
@@ -238,21 +251,27 @@ covers, off the shelf:
 - **Multi-skill directories** — pointed at a grouping (or a `dist/` output), it
   auto-discovers every skill and reports in aggregate.
 
-It runs in three places: the build step (errors fail the build), pre-commit on the
-source tree (it ships pre-commit hooks, including platform-specific ones), and CI
-(GitHub Actions with `--emit-annotations` for inline PR annotations, plus the `dist/`
-drift check). Its opinionated content-quality metrics (imperative language, code-block
-ratios, information density) are treated as **warnings only** until a real grouping has
-calibrated them — the tool's style opinions must not compete with `CONVENTIONS.md` as
-the de facto contract. What remains manual review: the concern checklist and the
-artifact handoff format.
+It runs in three places: the build step (source tree validated with allowlist, Copilot
+output validated with `--strict`), pre-commit on the source tree (it ships pre-commit
+hooks, including platform-specific ones), and CI (GitHub Actions with `--emit-annotations`
+for inline PR annotations, plus the `dist/` drift check). Its opinionated content-quality
+metrics (imperative language, code-block ratios, information density) are treated as
+**warnings only** until a real grouping has calibrated them — the tool's style opinions
+must not compete with `CONVENTIONS.md` as the de facto contract. What remains manual
+review: the concern checklist and the artifact handoff format.
+
+**Strict-mode allowlist:** The `--strict` flag used on `dist/copilot/` fails on any
+structural error or warning except the "potentially unreferenced file" heuristic, which
+is a documented consequence of the whole-vendoring packaging contract. The `tools/validate-skills`
+wrapper maintains this allowlist. See `phases/05-build-grouping-skills.md` Gate 05.1
+for the source-level allowlist policy.
 
 ## Known groupings (initial set)
 
-| Grouping               | Source spec                                       | Status                                                             |
-| ---------------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
-| `semiotic-engineering` | `semiotic-engineering-skills.md` (Web-Portfolio)  | Grouping plan present; skills not built                            |
-| `agent-workflow`       | `agent-workflow/IMPLEMENTATION-PLAN.md` (in-repo) | Grouping plan present (moved from Web-Portfolio); skills not built |
+| Grouping               | Source spec                                       | Status                                                       |
+| ---------------------- | ------------------------------------------------- | ------------------------------------------------------------ |
+| `semiotic-engineering` | `semiotic-engineering-skills.md` (Web-Portfolio)  | Built: 2 skills, all validators pass, packaging output clean |
+| `agent-workflow`       | `agent-workflow/IMPLEMENTATION-PLAN.md` (in-repo) | Built: 6 skills, all validators pass, packaging output clean |
 
 The repo is designed to grow past these two; they are the initial validation set for the
 conventions, not the boundary.
@@ -263,21 +282,10 @@ plan already cites Vincent's rules-and-gates post). Its plan should state what i
 encodes that Superpowers doesn't: the multi-model role split (Opus-class planner and
 reviewer, cheaper builder) and the artifact-status handoff contract.
 
-## Repo-root artifacts to create
+## Build order (historical)
 
-1. `CONVENTIONS.md` — the shared contract above. Author this **first**; everything else
-   references it.
-2. `README.md` — one paragraph on what the repo is, the grouping-as-portable-unit idea,
-   a table indexing each grouping (name, one-line purpose, link), and install
-   instructions per path (directory copy into `.agents/skills/`; Copilot from
-   `dist/copilot/`; Claude Code via `/plugin marketplace add`).
-3. `LICENSE` — choose and add (open question below).
-4. `_template/` — the copy-to-start grouping skeleton, conforming to `CONVENTIONS.md`.
-5. `tools/build` + `.claude-plugin/marketplace.json` + CI — the packaging step. Its
-   contract is designed now (this plan); the script is written once the first
-   grouping's skills exist to feed it.
-
-## Build order
+For reference — the build order that was followed to reach the current state.
+See the [phase index](phases/README.md) for current status.
 
 1. `CONVENTIONS.md` — the contract every grouping is checked against.
 2. `_template/` — encodes the contract as a runnable starting point. Wire up
@@ -343,16 +351,13 @@ reviewer, cheaper builder) and the artifact-status handoff contract.
   copies in the source tree.
 - **Conformance enforcement.** Resolved: `skill-validator` in build, pre-commit, and CI
   handles spec/structure/links/budgets; manual review covers only the house-specific
-  contract (concern checklist, handoff format).
+  contract (concern checklist, handoff format). The Copilot vendored output uses
+  `--strict` mode with a documented allowlist for the "potentially unreferenced file"
+  heuristic.
 - **Frontmatter portability.** Resolved by conforming to the Agent Skills spec; a
   frontmatter-differences reference is no longer needed.
 - **Second grouping's name.** Resolved: `agent-workflow` is the settled name
   (phase-04 reconciliation, 2026-08-22). Alternatives `dev-workflow` and `build-loop`
   were considered and set aside. The directory on disk already uses this name.
-
-## Open questions
-
-- **License.** What terms for publicly shared skills? Data points: `anthropics/skills`
-  uses Apache-2.0 for its open skills, and the spec provides a per-skill `license`
-  frontmatter field. MIT and Apache-2.0 are both defensible; Apache-2.0 matches the
-  ecosystem this repo conforms to. Blocks the `LICENSE` step only.
+- **License.** Resolved: Apache-2.0, matching the ecosystem this repo conforms to
+  (`anthropics/skills` precedent). The `LICENSE` file is committed.

@@ -1,6 +1,6 @@
 # Phase 02 — repo `README.md` + `LICENSE`
 
-**Status:** ready for review
+**Status:** approved
 **Source:** repo plan [Repo-root artifacts to create](../IMPLEMENTATION-PLAN.md) items 2–3,
 build-order step 3, and the [Open questions](../IMPLEMENTATION-PLAN.md) license item.
 

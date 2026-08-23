@@ -1,6 +1,6 @@
 # Phase 05 — build the grouping skills + dogfood
 
-**Status:** ready for review
+**Status:** in progress
 **Source:** repo plan build-order step 6 and the _Acceptance criteria_.
 
 ## Objective

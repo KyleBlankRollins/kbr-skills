@@ -1,6 +1,6 @@
 # Phase 04 — reconcile `agent-workflow/` plan + resolve its name
 
-**Status:** ready for review
+**Status:** approved
 **Source:** repo plan build-order step 5, the _Known groupings_ note, and the
 [Open questions](../IMPLEMENTATION-PLAN.md) grouping-name item.
 

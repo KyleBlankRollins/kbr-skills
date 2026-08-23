@@ -1,35 +1,46 @@
 ---
 name: example-skill
-description: Demonstrates the repository's portable skill shape when an author needs a concise starting point for a new grouping skill and its validation handoff.
+description: Structural template for a new grouping skill — shows the required shape, concern checklist, and section pattern. Copy this directory and rename it to create a new skill within a grouping.
 ---
 
-# Example Skill
+# Example Skill — structural template
 
-Use this skill as a starting point when creating a grouping skill. It is an example,
-not a runtime dependency for other skills.
+This is a **structural template**, not a runnable skill. It exists to show the
+required shape every skill in this repository follows. Copy this directory, rename
+it to your skill's name (must match the `name` frontmatter field), and replace the
+content below with your skill's actual method.
 
-## Before starting
+A new skill does not inherit this template as a dependency; it is a copy-to-start
+artifact only.
 
-Read the grouping plan and `CONVENTIONS.md`. If either is missing or still `draft`,
-stop and request the prerequisite artifact before producing a skill.
+## When to use (template placeholder)
 
-## Method
+Replace this section with the skill's triggering surface. State what the skill does,
+when to use it, and the boundary cases it does not handle. Use the description field
+in frontmatter as the primary trigger; expand here only if the frontmatter cannot
+carry it.
 
-1. State the task trigger and the boundary cases this skill does not handle.
-2. Gather only the input artifacts named by the grouping plan and check that they are
-   complete enough to use.
-3. Apply the skill's repeatable procedure, recording decisions that affect the result.
-4. Validate the result against the output contract and run the narrowest relevant check.
+## Required context (template placeholder)
 
-## Output and quality
+Replace this section with the minimum artifacts and access needed to begin. If the
+required context is not available, stop and request it.
 
-Return the artifact shape promised by the grouping plan, including its status, sources,
-assumptions, acceptance criteria, and validation evidence when those fields apply. A
-useful result is specific, portable, and actionable; do not invent missing context,
-hide failed checks, or replace the requested artifact with general advice.
+## Method (template placeholder)
 
-## Handoff
+Replace this section with the skill's repeatable procedure. Keep it concise; move
+detail to reference files loaded on demand.
 
-Hand the validated artifact to the downstream consumer named by the grouping plan only
-when its prerequisites and acceptance criteria are satisfied. Otherwise, report the
-blocked status, missing input, and next required action.
+## Output contract (template placeholder)
+
+Replace this section with the artifact shape the skill produces — the required
+headings, decision records, or validation evidence.
+
+## Quality bar (template placeholder)
+
+Replace this section with what makes the output actionable, and the failure modes to
+avoid.
+
+## Handoff (template placeholder)
+
+Replace this section with the downstream consumer of the artifact and the
+preconditions for handoff.

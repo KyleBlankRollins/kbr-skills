@@ -1,6 +1,6 @@
 # Agent Workflow — grouping implementation plan
 
-**Status:** draft (ready for review)
+**Status:** complete (initial build delivered)
 
 Part of the `kbr-skills` repository (see the repo-level plan at
 [`../IMPLEMENTATION-PLAN.md`](../IMPLEMENTATION-PLAN.md)). This is the build plan for the
@@ -8,6 +8,8 @@ Part of the `kbr-skills` repository (see the repo-level plan at
 research → plan → review → build loop. It describes the source workflow first, then the
 skills that generalize it. The grouping inherits the repo-wide skill-authoring contract
 (`../CONVENTIONS.md`); only conventions specific to this workflow are restated here.
+**The initial build is delivered: all six skills exist, validate clean, and pass the
+packaging build.**
 
 > The grouping name was settled as `agent-workflow` per the phase-04 reconciliation
 > (2026-08-22). The alternatives `dev-workflow` and `build-loop` were considered and

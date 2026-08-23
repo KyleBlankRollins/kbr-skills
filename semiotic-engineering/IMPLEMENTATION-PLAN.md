@@ -1,13 +1,13 @@
 # Semiotic Engineering skills — implementation plan
 
-**Status:** draft
+**Status:** complete (initial build delivered)
 
 This plan inherits the shared authoring contract in [`../CONVENTIONS.md`](../CONVENTIONS.md).
 It describes a family of portable agent skills that apply Clarisse de Souza's Semiotic
 Engineering (SE) to software projects. Design rationale lives in the companion brainstorm
 (`semiotic-engineering-skills.md` in the Web-Portfolio repo); this document is the build
-plan for _this_ repo. **Nothing here is built yet — this is the plan to review before any
-files are written.**
+plan for _this_ repo. **The initial build is delivered: `se-audit` and `se-design` both
+exist, validate clean, and pass the packaging build.**
 
 ## Scope
 

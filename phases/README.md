@@ -16,15 +16,15 @@ to learn which phase is next and what has been reviewed.
 Update the row for a phase when you finish it. `Gate result` is `pass` only when every
 gate in that phase file has cleared with the concrete evidence the gate names.
 
-| Phase                                                                       | Status           | Review link | Gate result |
-| --------------------------------------------------------------------------- | ---------------- | ----------- | ----------- |
-| [00 — conventions](00-conventions.md)                                       | complete         | —           | —           |
-| [01 — template & validator](01-template-and-validator.md)                   | approved         | —           | pass        |
-| [02 — README & license](02-readme-and-license.md)                           | approved         | —           | —           |
-| [03 — reconcile semiotic-engineering](03-reconcile-semiotic-engineering.md) | approved         | —           | —           |
-| [04 — reconcile agent-workflow](04-reconcile-agent-workflow.md)             | approved         | —           | —           |
-| [05 — build grouping skills](05-build-grouping-skills.md)                   | ready for review | —           | —           |
-| [06 — packaging build step](06-packaging-build-step.md)                     | in progress      | —           | —           |
+| Phase                                                                       | Status      | Review link | Gate result |
+| --------------------------------------------------------------------------- | ----------- | ----------- | ----------- |
+| [00 — conventions](00-conventions.md)                                       | complete    | —           | —           |
+| [01 — template & validator](01-template-and-validator.md)                   | approved    | —           | pass        |
+| [02 — README & license](02-readme-and-license.md)                           | approved    | —           | —           |
+| [03 — reconcile semiotic-engineering](03-reconcile-semiotic-engineering.md) | approved    | —           | —           |
+| [04 — reconcile agent-workflow](04-reconcile-agent-workflow.md)             | approved    | —           | —           |
+| [05 — build grouping skills](05-build-grouping-skills.md)                   | in progress | —           | —           |
+| [06 — packaging build step](06-packaging-build-step.md)                     | in progress | —           | —           |
 
 Status values: `not started` → `in progress` → `ready for review` → `changes requested`
 / `approved` → `complete`. Status is advanced by the human, not the builder agent (see
