@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install skill-validator
+        run: |
+          curl -sSfL https://github.com/agent-ecosystem/skill-validator/releases/latest/download/skill-validator-linux-amd64 -o /usr/local/bin/skill-validator
+          chmod +x /usr/local/bin/skill-validator
+
+      - name: Validate source tree (with PR annotations)
+        run: |
+          tools/validate-skills 2>&1 || true
+          skill-validator validate --emit-annotations . 2>&1 || true
+
+      - name: Build all targets
+        run: tools/build all
+
+      - name: Check for drift (dist/copilot/ should match built output)
+        run: |
+          if ! git diff --quiet -- dist/copilot/; then
+            echo "ERROR: dist/copilot/ has drifted from the built output."
+            echo "Regenerate with: tools/build all"
+            echo "--- git diff ---"
+            git diff -- dist/copilot/
+            exit 1
+          fi
+
+      - name: Check for drift (.claude-plugin/marketplace.json should match built output)
+        run: |
+          if ! git diff --quiet -- .claude-plugin/marketplace.json; then
+            echo "ERROR: .claude-plugin/marketplace.json has drifted from the built output."
+            echo "Regenerate with: tools/build all"
+            echo "--- git diff ---"
+            git diff -- .claude-plugin/marketplace.json
+            exit 1
+          fi

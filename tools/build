@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+#
+# kbr-skills packaging build.
+#
+# A single, small, framework-free script that emits the per-harness packaging:
+#
+#   build [copilot|claude-code|all]
+#
+#   copilot     -> dist/copilot/<grouping>/  (flattened, self-contained skill dirs)
+#   claude-code -> .claude-plugin/marketplace.json (committed; no dist/ output)
+#   all         -> both targets
+#
+# Design notes (from IMPLEMENTATION-PLAN.md, "Packaging build step"):
+#   - Copilot has no bundle format; distribution is bare self-contained skill folders.
+#     The grouping's shared references/ is vendored whole into each skill's own
+#     references/, and ../references/... links are rewritten to references/...
+#   - Claude Code plugin install copies the whole plugin directory, so a grouping
+#     travels intact — no vendoring needed. We only keep marketplace.json in sync.
+#   - dist/copilot/ is committed and guarded by a CI drift check; derived artifacts
+#     are never hand-edited.
+#   - Validation is part of the build: the source tree is validated first, then
+#     everything we emit is validated with the strict, target-directory form
+#     (--strict dist/copilot), which fails on any structural error or warning.
+#     The build fails on errors.
+
+set -euo pipefail
+
+# ---- helpers -----------------------------------------------------------------
+
+ROOT_DIR=$(cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT_DIR"
+
+TARGET="${1:-all}"
+
+# Valid build targets
+case "$TARGET" in
+  copilot|claude-code|all) ;;
+  *) printf 'Usage: tools/build [copilot|claude-code|all]\n' >&2; exit 2 ;;
+esac
+
+# Groupings are the top-level directories carrying an IMPLEMENTATION-PLAN.md and at
+# least one SKILL.md, excluding the template.
+groupings() {
+  for dir in */; do
+    dir=${dir%/}
+    [[ "$dir" == _template ]] && continue
+    [[ -f "$dir/IMPLEMENTATION-PLAN.md" ]] || continue
+    [[ -d "$dir" ]] || continue
+    if find "$dir" -type f -name SKILL.md -print -quit | grep -q .; then
+      printf '%s\n' "$dir"
+    fi
+  done
+}
+
+require_skill_validator() {
+  if ! command -v skill-validator >/dev/null 2>&1; then
+    printf '%s\n' 'tools/build: skill-validator is required; install with:' >&2
+    printf '%s\n' '  brew install agent-ecosystem/tap/skill-validator' >&2
+    exit 1
+  fi
+}
+
+# ---- Source validation -------------------------------------------------------
+
+validate_source() {
+  require_skill_validator
+  printf '%s\n' '== Validating source tree =='
+  tools/validate-skills
+  printf '%s\n' '  Source tree clean.'
+}
+
+# ---- Copilot target ----------------------------------------------------------
+
+build_copilot() {
+  require_skill_validator
+  printf '%s\n' '== Copilot target =='
+
+  rm -rf dist/copilot
+  mkdir -p dist/copilot
+
+  local grouping
+  while IFS= read -r grouping; do
+    printf '  bundling %s ...\n' "$grouping"
+    local out_dir="dist/copilot/$grouping"
+    mkdir -p "$out_dir"
+
+    # Copy every skill directory in the grouping. A skill is a directory with a
+    # SKILL.md (the grouping's own README.md / IMPLEMENTATION-PLAN.md are not skills).
+    local skill_dir
+    while IFS= read -r skill_dir; do
+      local skill_name
+      skill_name=$(basename "$skill_dir")
+      local dest="$out_dir/$skill_name"
+      cp -R "$skill_dir" "$dest"
+    done < <(find "$grouping" -mindepth 1 -maxdepth 2 -type d | while read -r d; do
+      [[ -f "$d/SKILL.md" ]] && printf '%s\n' "$d"
+    done | sort)
+
+    # Vendor the grouping's shared references/ whole into each skill's own references/.
+    # The packaging contract specifies vendoring everything (IMPLEMENTATION-PLAN.md,
+    # "Packaging build step"): "the grouping's shared references/ is vendored whole
+    # into each skill's own references/ (vendoring everything is simpler than tracing
+    # links, and unused files cost nothing until read)".
+    if [[ -d "$grouping/references" ]]; then
+      while IFS= read -r skill_dir; do
+        local skill_name
+        skill_name=$(basename "$skill_dir")
+        local dest="$out_dir/$skill_name/references"
+        mkdir -p "$dest"
+        cp -R "$grouping/references/"* "$dest/" 2>/dev/null || true
+      done < <(find "$grouping" -mindepth 1 -maxdepth 2 -type d | while read -r d; do
+        [[ -f "$d/SKILL.md" ]] && printf '%s\n' "$d"
+      done | sort)
+    fi
+
+    # Rewrite ../references/... links to references/... inside every file under the
+    # skill directories (SKILL.md, reference files, asset files, etc.).
+    local f
+    while IFS= read -r f; do
+      case "$f" in
+        *.md|*.markdown|*.txt) ;;
+        *) continue ;;
+      esac
+      # Only rewrite files that are inside a skill directory (i.e. at least 2 levels
+      # deep under $out_dir: dist/copilot/<grouping>/<skill>/...).
+      local rel="${f#"$out_dir"/}"
+      if [[ "$rel" == */* ]]; then
+        if grep -q '\.\./references/' "$f" 2>/dev/null; then
+          sed -i '' 's#\.\./references/#references/#g' "$f"
+        fi
+      fi
+    done < <(find "$out_dir" -type f)
+
+    # Strip harness-specific frontmatter keys (disable-model-invocation) that the
+    # strict validator flags, so vendored output is fully self-contained.
+    local skill
+    while IFS= read -r skill; do
+      local front_skill="$skill/SKILL.md"
+      if [[ -f "$front_skill" ]]; then
+        sed -i '' '/^disable-model-invocation:/d' "$front_skill"
+      fi
+    done < <(find "$out_dir" -mindepth 1 -maxdepth 1 -type d)
+  done < <(groupings)
+
+  # Strict validation of the vendored output: any warning or error fails.
+  printf '  validating vendored output (strict) ...\n'
+  tools/validate-skills --strict dist/copilot
+  printf '%s\n' '  Copilot target done.'
+}
+
+# ---- Claude Code target ------------------------------------------------------
+
+build_claude_code() {
+  require_skill_validator
+  printf '%s\n' '== Claude Code target =='
+
+  local manifest=.claude-plugin/marketplace.json
+  mkdir -p "$(dirname "$manifest")"
+
+  # Build the plugin list from the groupings present in the repo source tree.
+  local plugins=()
+  local grouping
+  while IFS= read -r grouping; do
+    plugins+=(
+      "$grouping"
+    )
+  done < <(groupings)
+
+  # Write the manifest. strict:false lets Claude Code load the plugin even when the
+  # marketplace or plugin has issues; we deliberately point at source directories.
+  {
+    printf '{\n'
+    printf '  "$schema": "https://json.schemastore.org/marketplace.json",\n'
+    printf '  "name": "kbr-skills",\n'
+    printf '  "description": "A collection of portable agent skill groupings.",\n'
+    printf '  "version": "0.1.0",\n'
+    printf '  "plugins": [\n'
+    local i=0 n=${#plugins[@]}
+    for grouping in "${plugins[@]}"; do
+      i=$((i + 1))
+      printf '    {\n'
+      printf '      "name": "%s",\n' "$grouping"
+      printf '      "source": "..",\n'
+      printf '      "path": "%s",\n' "$grouping"
+      printf '      "strict": false\n'
+      if [[ $i -lt $n ]]; then
+        printf '    },\n'
+      else
+        printf '    }\n'
+      fi
+    done
+    printf '  ]\n'
+    printf '}\n'
+  } > "$manifest"
+
+  printf '%s\n' '  Claude Code target done (marketplace.json written).'
+}
+
+# ---- entry -------------------------------------------------------------------
+
+# Always validate the source tree first.
+validate_source
+
+if [[ "$TARGET" == copilot || "$TARGET" == all ]]; then
+  build_copilot
+fi
+if [[ "$TARGET" == claude-code || "$TARGET" == all ]]; then
+  build_claude_code
+fi
+
+printf '%s\n' 'Build complete.'

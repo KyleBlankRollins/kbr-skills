@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/marketplace.json",
+  "name": "kbr-skills",
+  "description": "A collection of portable agent skill groupings.",
+  "version": "0.1.0",
+  "plugins": [
+    {
+      "name": "agent-workflow",
+      "source": "..",
+      "path": "agent-workflow",
+      "strict": false
+    },
+    {
+      "name": "semiotic-engineering",
+      "source": "..",
+      "path": "semiotic-engineering",
+      "strict": false
+    }
+  ]
+}

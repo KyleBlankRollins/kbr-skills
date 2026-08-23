@@ -24,7 +24,7 @@ gate in that phase file has cleared with the concrete evidence the gate names.
 | [03 — reconcile semiotic-engineering](03-reconcile-semiotic-engineering.md) | approved         | —           | —           |
 | [04 — reconcile agent-workflow](04-reconcile-agent-workflow.md)             | approved         | —           | —           |
 | [05 — build grouping skills](05-build-grouping-skills.md)                   | ready for review | —           | —           |
-| [06 — packaging build step](06-packaging-build-step.md)                     | not started      | —           | —           |
+| [06 — packaging build step](06-packaging-build-step.md)                     | in progress      | —           | —           |
 
 Status values: `not started` → `in progress` → `ready for review` → `changes requested`
 / `approved` → `complete`. Status is advanced by the human, not the builder agent (see

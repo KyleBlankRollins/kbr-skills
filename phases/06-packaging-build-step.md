@@ -1,6 +1,6 @@
 # Phase 06 — `tools/build` + `marketplace.json` + CI drift check
 
-**Status:** not started
+**Status:** in progress
 **Source:** repo plan [Packaging build step](../IMPLEMENTATION-PLAN.md),
 [Validation and conformance](../IMPLEMENTATION-PLAN.md), and build-order step 7.
 
@@ -21,7 +21,7 @@ start before skills exist.
 ## Required context
 
 - The built groupings (from phase 05) and `skill-validator`.
-- Repo plan's *Packaging build step* and *Portability model* sections for the exact
+- Repo plan's _Packaging build step_ and _Portability model_ sections for the exact
   transform contract.
 
 ## Work
@@ -89,5 +89,5 @@ approval.
 `tools/build all` produces artifacts that install cleanly in both targets, `dist/copilot/`
 and `marketplace.json` are committed and guarded by a CI drift check that demonstrably
 catches drift, and the build validates everything it emits. This closes the repo plan's
-*Acceptance criteria* for packaging; the repo is now installable via all three documented
+_Acceptance criteria_ for packaging; the repo is now installable via all three documented
 paths.
