@@ -2,30 +2,159 @@
 
 set -u
 
+usage() {
+  printf '%s\n' 'Usage: tools/validate-skills [--strict] [path]'
+  printf '%s\n' ''
+  printf '%s\n' '  --strict  fail on any warning or error (used for vendored packaging output)'
+  printf '%s\n' '  path      directory to scan for SKILL.md files (default: repository root)'
+  printf '%s\n' ''
+  printf '%s\n' '  Examples:'
+  printf '%s\n' '    tools/validate-skills                  # repo-wide, source allowlist'
+  printf '%s\n' '    tools/validate-skills --strict dist/copilot   # strict, target directory'
+  exit 1
+}
+
+STRICT_MODE=0
+TARGET_PATH=""
+for arg in "$@"; do
+  case "$arg" in
+    --strict) STRICT_MODE=1 ;;
+    -h|--help) usage ;;
+    *) TARGET_PATH="$arg" ;;
+  esac
+done
+
 if ! command -v skill-validator >/dev/null 2>&1; then
   printf '%s\n' 'skill-validator is required; install it with: brew install agent-ecosystem/tap/skill-validator' >&2
   exit 1
 fi
 
 root_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [[ -n "$TARGET_PATH" ]]; then
+  if [[ "$TARGET_PATH" = /* ]]; then
+    scan_root="$TARGET_PATH"
+  else
+    scan_root="$root_dir/$TARGET_PATH"
+  fi
+  if [[ ! -d "$scan_root" ]]; then
+    printf '%s\n' "validate-skills: target directory not found: $scan_root" >&2
+    exit 1
+  fi
+else
+  scan_root="$root_dir"
+fi
+
 exit_code=0
 found=0
 
-while IFS= read -r -d '' skill_file; do
-  found=1
-  skill_dir=${skill_file%/SKILL.md}
-  printf '\n== %s ==\n' "${skill_dir#"$root_dir"/}"
+# Collect the set of escaped-reference targets (validator reports these as errors,
+# but CONVENTIONS.md §4 approves grouping-level shared references for source skills).
+collect_escapes() {
+  # usage: collect_escapes <output> -> writes escaped targets to stdout, one per line
+  printf '%s\n' "$1" | \
+    sed -n 's/.*internal link escapes skill directory: //p' | \
+    sed 's/[[:space:]]*$//'
+}
 
-  if ! skill-validator validate structure --strict "$skill_dir"; then
-    exit_code=1
+# Collect any other (non-escape, non-approved) error/warning lines.
+collect_other_issues() {
+  local rel_dir="$1"
+  local output="$2"
+  local lines
+  lines=$(printf '%s\n' "$output" | grep -E '✗|⚠' | grep -v 'internal link escapes skill directory:' || true)
+  if [[ -z "$lines" ]]; then
+    return
   fi
-  if ! skill-validator validate links "$skill_dir"; then
-    exit_code=1
+  if is_se_skill "$rel_dir"; then
+    # The documented harness-specific key warning is approved on the SE skills.
+    lines=$(printf '%s\n' "$lines" | grep -v 'unrecognized field: "disable-model-invocation"' || true)
   fi
+  printf '%s\n' "$lines"
+}
 
-  printf '%s\n' 'Content-quality metrics (warnings only):'
-  skill-validator analyze content "$skill_dir" || true
-done < <(find "$root_dir" -type f -name SKILL.md -print0)
+# Determine if this skill dir is one of the SE skills that legitimately carries the
+# harness-specific `disable-model-invocation` frontmatter key.
+is_se_skill() {
+  local rel="$1"
+  [[ "$rel" == "semiotic-engineering/se-audit" || "$rel" == "semiotic-engineering/se-design" ]]
+}
+
+if [[ "$STRICT_MODE" -eq 1 ]]; then
+  # Strict mode: any warning or error fails. Used on vendored packaging output which
+  # must be self-contained (no grouping-level escapes) and carry no extra frontmatter.
+  while IFS= read -r -d '' skill_file; do
+    found=1
+    skill_dir=${skill_file%/SKILL.md}
+    rel_skill_dir=${skill_dir#"$root_dir"/}
+    printf '\n== %s ==\n' "$rel_skill_dir"
+
+    structure_output=$(skill-validator validate structure "$skill_dir" 2>&1)
+    structure_exit=$?
+    links_output=$(skill-validator validate links "$skill_dir" 2>&1)
+    links_exit=$?
+
+    strict_ok=1
+    if [[ "$structure_exit" -ne 0 ]] || grep -qE '✗|⚠' <<< "$structure_output"; then
+      printf '%s\n' "$structure_output"
+      strict_ok=0
+    fi
+    if [[ "$links_exit" -ne 0 ]] || grep -qE '✗|⚠' <<< "$links_output"; then
+      printf '%s\n' "$links_output"
+      strict_ok=0
+    fi
+    if [[ "$strict_ok" -eq 0 ]]; then
+      exit_code=1
+    fi
+
+    printf '%s\n' 'Content-quality metrics (warnings only):'
+    skill-validator analyze content "$skill_dir" || true
+  done < <(find "$scan_root" -type f -name SKILL.md -print0)
+else
+  # Non-strict mode (repo-wide pre-commit): fail on any finding except the narrowly
+  # scoped source exceptions.
+  while IFS= read -r -d '' skill_file; do
+    found=1
+    skill_dir=${skill_file%/SKILL.md}
+    rel_skill_dir=${skill_dir#"$root_dir"/}
+    printf '\n== %s ==\n' "$rel_skill_dir"
+
+    # Structure validation: allow only the two documented source exceptions.
+    structure_output=$(skill-validator validate structure "$skill_dir" 2>&1)
+    structure_exit=$?
+    if [[ "$structure_exit" -ne 0 ]]; then
+      escapes=$(collect_escapes "$structure_output")
+      other_issues=$(collect_other_issues "$rel_skill_dir" "$structure_output")
+      if [[ -n "$other_issues" ]]; then
+        printf '%s\n' "$structure_output"
+        exit_code=1
+      elif [[ -n "$escapes" ]]; then
+        # Escapes are allowed only for SE source skills targeting ../references/.
+        if ! is_se_skill "$rel_skill_dir"; then
+          printf '%s\n' "$structure_output"
+          exit_code=1
+        else
+          while IFS= read -r target; do
+            if [[ "$target" != ../references/* ]]; then
+              printf '%s\n' "$structure_output"
+              exit_code=1
+            fi
+          done <<< "$escapes"
+        fi
+      fi
+    fi
+
+    # Link validation: no documented exception, so any warning or error fails.
+    links_output=$(skill-validator validate links "$skill_dir" 2>&1)
+    links_exit=$?
+    if [[ "$links_exit" -ne 0 ]] || grep -qE '✗|⚠' <<< "$links_output"; then
+      printf '%s\n' "$links_output"
+      exit_code=1
+    fi
+
+    printf '%s\n' 'Content-quality metrics (warnings only):'
+    skill-validator analyze content "$skill_dir" || true
+  done < <(find "$scan_root" -type f -name SKILL.md -print0)
+fi
 
 if [[ "$found" -eq 0 ]]; then
   printf '%s\n' 'No SKILL.md files found.' >&2

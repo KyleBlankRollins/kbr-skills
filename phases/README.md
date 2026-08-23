@@ -21,9 +21,9 @@ gate in that phase file has cleared with the concrete evidence the gate names.
 | [00 — conventions](00-conventions.md)                                       | complete         | —           | —           |
 | [01 — template & validator](01-template-and-validator.md)                   | approved         | —           | pass        |
 | [02 — README & license](02-readme-and-license.md)                           | approved         | —           | —           |
-| [03 — reconcile semiotic-engineering](03-reconcile-semiotic-engineering.md) | ready for review | —           | —           |
-| [04 — reconcile agent-workflow](04-reconcile-agent-workflow.md)             | ready for review | —           | —           |
-| [05 — build grouping skills](05-build-grouping-skills.md)                   | not started      | —           | —           |
+| [03 — reconcile semiotic-engineering](03-reconcile-semiotic-engineering.md) | approved         | —           | —           |
+| [04 — reconcile agent-workflow](04-reconcile-agent-workflow.md)             | approved         | —           | —           |
+| [05 — build grouping skills](05-build-grouping-skills.md)                   | ready for review | —           | —           |
 | [06 — packaging build step](06-packaging-build-step.md)                     | not started      | —           | —           |
 
 Status values: `not started` → `in progress` → `ready for review` → `changes requested`

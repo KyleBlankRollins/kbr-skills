@@ -1,7 +1,7 @@
 # Phase 05 — build the grouping skills + dogfood
 
-**Status:** not started
-**Source:** repo plan build-order step 6 and the *Acceptance criteria*.
+**Status:** ready for review
+**Source:** repo plan build-order step 6 and the _Acceptance criteria_.
 
 ## Objective
 
@@ -47,22 +47,36 @@ form — **no skill-to-skill runtime invocation**.
 ## Gates
 
 **Gate 05.1 — the whole source tree validates clean.**
+
+> **Policy tightening (recorded 2026-08-22):** the original gate text said "zero errors
+> (warnings allowed)". The validator treats warnings as non-zero exits, so this is now
+> tightened to **zero unapproved warnings**. Approved warnings are precisely allowlisted:
+> (1) the `disable-model-invocation` harness-specific key on the two SE skills, and
+> (2) parent-reference escapes targeting `../references/` in the SE grouping (the
+> grouping-level shared-reference model per `CONVENTIONS.md` §4). Everything else must
+> pass clean. `tools/validate-skills` enforces this allowlist. Link validation has no
+> documented exception, so any link-validator warning or error fails. Phase 06 validates
+> its vendored packaging output with the target-directory form
+> `tools/validate-skills --strict dist/copilot`, which fails on **any** warning or error
+> (including the source-level allowlisted ones) — vendored output must be
+> self-contained with zero warnings.
+
 Trigger: a grouping's skills authored → action: run `skill-validator` over the entire
 source tree (it auto-discovers every skill in a multi-skill directory) → verification: exit
-`0`, **zero errors** across all skills (warnings allowed) → proceed to the next grouping/skill
+`0`, **zero unapproved warnings** across all skills → proceed to the next grouping/skill
 only on a clean run.
 
 **Gate 05.2 — every `SKILL.md` addresses the concern checklist (manual).**
 Trigger: a `SKILL.md` written → action: check it against the six concerns from
-`CONVENTIONS.md` → verification: a per-skill checklist shows each concern *addressed*
+`CONVENTIONS.md` → verification: a per-skill checklist shows each concern _addressed_
 (not necessarily as a heading), with **no six-empty-heading padding** → proceed only when
 every concern is addressed. This is the manual review the validator cannot do.
 
 **Gate 05.3 — no cross-skill runtime invocation.**
-Trigger: skills written → action: search each `SKILL.md` for instructions to *call/invoke*
+Trigger: skills written → action: search each `SKILL.md` for instructions to _call/invoke_
 another skill at runtime → verification: `grep -rniE "invoke|call the .* skill|run /" */SKILL.md`
 surfaces no runtime cross-skill call; every shared method is present as an inlined procedure
-or a bundled reference file the skill *reads* → proceed only when the search is clean of
+or a bundled reference file the skill _reads_ → proceed only when the search is clean of
 runtime calls.
 
 **Gate 05.4 — `name` equals directory for every skill.**
